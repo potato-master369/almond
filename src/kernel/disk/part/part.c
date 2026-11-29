@@ -31,6 +31,15 @@ static inline uint32_t part_valid_mask(uint32_t w) {
   return ~0u;
 }
 
+// remove dependency on builtin ctz
+static inline uint32_t ctz32(uint32_t x) {
+    static const uint8_t table[32] = {
+        0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8,
+        31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+    };
+    return table[((uint32_t)((x & -x) * 0x077CB531U)) >> 27];
+}
+
 static uint32_t part_gen_handle_id(void) {
   uint32_t start_w = part_next >> 5;
   uint32_t start_b = part_next & 31u;
@@ -48,7 +57,7 @@ static uint32_t part_gen_handle_id(void) {
       freebits &= (1u << start_b) - 1u;
 
     if (freebits) {
-      uint32_t b = (uint32_t)__builtin_ctz(freebits);
+      uint32_t b = ctz32(freebits);
       uint32_t idx = (w << 5) + b;
 
       part_bitmap[w] |= (1u << b);

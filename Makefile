@@ -6,7 +6,7 @@ OBJCOPY  = i686-elf-objcopy
 ASM      = nasm
 
 # Flags
-CFLAGS   = -ffreestanding -nostdlib -O2 -Wall -Wextra -march=pentium -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-ident -fshort-enums -fno-pie -fno-pic
+CFLAGS   = -ffreestanding -nostdlib -O2 -Wall -Wextra -march=pentium -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-ident -fshort-enums -fno-pie -fno-pic -std=c99 -pedantic
 ASMFLAGS = -f elf32
 CFLAGS_BOOT = -Isrc/boot
 CFLAGS_KERNEL = -Isrc/kernel

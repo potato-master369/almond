@@ -134,10 +134,12 @@ dontdrawgboot:
 	    message_send_message("ERR:kmain: root partition not available!\n");
 	    panic_printa(0xD07B, "ROOT_M_FAIL");
 	    // NOTREACHED
+	    break; // make gcc stfu
     case -2:
 	    message_send_message("ERR:kmain: failed to mount root partition!\n");
 	    panic_printa(0xD07B, "ROOT_M_FAIL");
 	    // NOTREACHED
+	    break; // make gcc stfu
     case 0:
 	    message_send_message(" kmain: mounted root successfully!\n");
 	    break;

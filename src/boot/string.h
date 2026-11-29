@@ -2,6 +2,12 @@
 #define STRING_H
 #include "bl_types.h"
 #define NULL (void*)0
+
+#if defined(__GNUC__) || defined(__clang__)
+typedef uint32_t __attribute__((__may_alias__)) u32_alias;
+#else
+typedef uint32_t u32_alias;
+#endif
 static inline int bl_strncmp(const char *s1, const char *s2, int n) {
   while (n-- && *s1 && (*s1 == *s2))
     s1++, s2++;
@@ -103,6 +109,47 @@ static inline int memcmp(const void *s1, const void *s2, size_t n) {
     return 0;
 }
 
-// GCC's is always fastest
-#define memset(a, b, c) __builtin_memset(a, b, c)
-#endif
+static inline void *memset(void *dest, int c, size_t n) {
+    unsigned char *s = (unsigned char *)dest;
+    unsigned char val = (unsigned char)c;
+
+    // 1. Fill head and tail with minimal branching
+    if (!n) return dest;
+    s[0] = s[n - 1] = val;
+    if (n <= 2) return dest;
+    s[1] = s[n - 2] = val;
+    s[2] = s[n - 3] = val;
+    if (n <= 6) return dest;
+    s[3] = s[n - 4] = val;
+    if (n <= 8) return dest;
+
+    // 2. Align pointer to a 4-byte boundary
+    size_t k = -(uint32_t)s & 3;
+    s += k;
+    n -= k;
+    n &= ~(size_t)3;
+
+    // 3. Broadcast byte to 32-bit word and unroll 32 bytes per loop
+    uint32_t c32 = ((uint32_t)-1 / 255) * val;
+
+    for (; n >= 32; n -= 32, s += 32) {
+        *(u32_alias *)(s + 0)  = c32;
+        *(u32_alias *)(s + 4)  = c32;
+        *(u32_alias *)(s + 8)  = c32;
+        *(u32_alias *)(s + 12) = c32;
+        *(u32_alias *)(s + 16) = c32;
+        *(u32_alias *)(s + 20) = c32;
+        *(u32_alias *)(s + 24) = c32;
+        *(u32_alias *)(s + 28) = c32;
+    }
+
+    // 4. Clean up remaining 4-byte words
+    for (; n; n -= 4, s += 4) {
+        *(u32_alias *)s = c32;
+    }
+
+    return dest;
+}
+
+#endif // BOOT_STRING_H
+

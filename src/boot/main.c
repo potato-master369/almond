@@ -16,14 +16,6 @@
 
 extern disk_t disk_info[DISK_MAX];
 
-// make GCC shut the fuck up
-void *memset(void *bufptr, int value, int32_t size) {
-  unsigned char *buf = (unsigned char *)bufptr;
-  for (int32_t i = 0; i < size; i++) {
-    buf[i] = (unsigned char)value;
-  }
-  return bufptr;
-}
 
 extern uint8_t mmap_buf[1536];
 extern uint16_t mmap_count;

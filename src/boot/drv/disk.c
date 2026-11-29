@@ -12,8 +12,6 @@
 #include "../config.h"
 extern boot_conf_t conf;
 
-// macro for null
-#define NULL (void *)0
 
 // store all our disk information
 disk_t disk_info[DISK_MAX]; // by default 8

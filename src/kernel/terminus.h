@@ -1,5 +1,4 @@
-
-#include "../bl_types.h"
+#include "kernel_types.h"
 // terminus font header
 // Terminus is licensed under OFL
 

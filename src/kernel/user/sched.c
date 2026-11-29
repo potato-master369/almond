@@ -34,7 +34,7 @@ static inline void debug_uint(char *label, uint32_t value) {
 }
 static inline uint32_t read_cr3(void) {
   uint32_t value;
-  asm volatile("mov %%cr3, %0" : "=r"(value));
+  __asm__ volatile("mov %%cr3, %0" : "=r"(value));
   return value;
 }
 
@@ -43,7 +43,7 @@ static void task_exit(void) {}
 // Replace with actual code to halt task
 //  - Should stop task, remove from pool, and switch to another task without returning
 __attribute__((noreturn)) void task_exit_halt(void) {
-  asm volatile("cli\n"
+  __asm__ volatile("cli\n"
                "1:\n"
                "hlt\n"
                "jmp 1b\n"); // spin
