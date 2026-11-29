@@ -8,6 +8,7 @@ struct __attribute__((packed)) thread_control_block {
   void *esp0;
   void *cr3;
   struct thread_control_block *next;
+  uint32_t time_used;
   uint8_t state;
 };
 

@@ -21,5 +21,7 @@ typedef unsigned int size_t;
 #define NULL ((void *)0)
 #endif
 #define UINT32_MAX 0xffffffff
+#define UINT16_MAX 0xffff
+#define SIZE_MAX UINT32_MAX
 #endif
 
