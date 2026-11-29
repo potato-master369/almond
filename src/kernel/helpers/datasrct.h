@@ -3,18 +3,17 @@
 #include "kernel_types.h"
 
 typedef struct _kvector {
-  void ** data;
+  void **data;
   size_t size;
   size_t capacity;
 } kvector_t;
 
 // Results
-#define D_RSUCCESS      0
+#define D_RSUCCESS 0
 #define D_EKMALLOC_FAIL 1
-#define D_EOPERATION    2
+#define D_EOPERATION 2
 
 // Functions
-
 
 /**
  * @brief Creates a new kernel vector.
@@ -133,7 +132,33 @@ void datasrct_kvector_insert(kvector_t *to, size_t index, void *item, int *res);
  * @param res Optional pointer to receive the operation result.
  *            May be NULL.
  */
-void datasrct_kvector_insert_ordered(kvector_t *to, size_t index, void *item, int *res);
+void datasrct_kvector_insert_ordered(kvector_t *to, size_t index, void *item,
+                                     int *res);
 
+/**
+ * @brief Inserts an item at the specified index in O(1) time.
+ *
+ * The item currently at the end is moved to the specified index and the size
+ * of the vector is reduced by one. This does not preserve the order of elements
+ * in the vector.
+ *
+ * @param to Pointer to the target vector.
+ * @param index Zero-based removal index.
+ * @param res Optional pointer to receive the operation result.
+ *            May be NULL.
+ */
+void datasrct_kvector_remove(kvector_t *to, size_t index, int *res);
+
+/**
+ * @brief Inserts an item at the specified index while preserving element order.
+ *
+ * Existing elements after the insertion index are shifted left.
+ *
+ * @param to Pointer to the target vector.
+ * @param index Zero-based removal index.
+ * @param res Optional pointer to receive the operation result.
+ *            May be NULL.
+ */
+void datasrct_kvector_remove_ordered(kvector_t *to, size_t index, int *res);
 
 #endif

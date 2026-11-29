@@ -4,7 +4,6 @@
 //
 // Stolen from: https://wiki.osdev.org/Brendan%27s_Multi-tasking_Tutorial
 #include "sched.h"
-#include "context.h"
 #include "helpers/string.h"
 #include "kernel_types.h"
 #include "messaging/messaging.h"

@@ -4,6 +4,13 @@ Hobby Os. Idk. Im terrible at using git.
 
 ## How 2 use
 
+To test your toolchain, run
+
+```
+make test
+```
+
+
 ```
 make
 ./genminimg.sh

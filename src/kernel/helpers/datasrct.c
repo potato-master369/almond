@@ -186,7 +186,7 @@ void datasrct_kvector_insert_ordered(kvector_t *to, size_t index, void *item,
   DSET_RES(D_RSUCCESS);
 }
 
-void datasrct_kvector_remove(kvector_t *to, size_t index, void *item, int *res) {
+void datasrct_kvector_remove(kvector_t *to, size_t index, int *res) {
   if (index >= to->size) {
     DSET_RES(D_EOPERATION);
     return;
@@ -196,12 +196,12 @@ void datasrct_kvector_remove(kvector_t *to, size_t index, void *item, int *res) 
   DSET_RES(D_RSUCCESS);
 }
 
-void datasrct_kvector_remove_ordered(kvector_t *to, size_t index, void *item, int *res) {
+void datasrct_kvector_remove_ordered(kvector_t *to, size_t index, int *res) {
   if (index >= to->size) {
     DSET_RES(D_EOPERATION);
     return;
   }
-  for (int i = index; i < to->size; ++i) {
+  for (size_t i = index; i < to->size; ++i) {
     to->data[i] = to->data[i+1];
   }
   --to->size;

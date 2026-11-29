@@ -22,12 +22,16 @@ OBJDIRKERN = obj/kernel
 KEYMAPS = $(OBJDIRKERN)/keymaps/iso.akm \
           $(OBJDIRKERN)/keymaps/us.akm \
           $(OBJDIRKERN)/keymaps/jis.akm
-C_SRCSKERN = src/kernel/main.c src/kernel/messaging/messaging.c src/kernel/messaging/drv/com.c src/kernel/messaging/drv/gerr.c src/kernel/messaging/drv/gvt.c src/kernel/mmu/pmm.c src/kernel/mmu/vmm.c src/kernel/mmu/kmalloc.c src/kernel/idt/panic.c src/kernel/idt/pic.c src/kernel/framebuffer/fb.c src/kernel/framebuffer/drv/vbe.c src/kernel/bootsplash.c src/kernel/helpers/terminus.c src/kernel/helpers/memory.c src/kernel/helpers/string.c src/kernel/framebuffer/bsman.c src/kernel/panic.c src/kernel/disk/disk.c src/kernel/disk/drv/ide.c src/kernel/cmdline.c src/kernel/pci/pci.c src/kernel/mtrr.c src/kernel/cpuid_c.c src/kernel/disk/mbr.c src/kernel/clock/clock.c src/kernel/clock/drv/rtc.c src/kernel/clock/drv/pit.c src/kernel/clock/rng.c src/kernel/disk/part/part.c src/kernel/disk/part/drv/ext2/ext2.c src/kernel/disk/part/drv/ext2/block.c src/kernel/disk/part/drv/ext2/inode.c src/kernel/disk/part/drv/ext2/dir.c src/kernel/disk/part/drv/ext2/file.c src/kernel/cpu/cpu.c src/kernel/input/input.c src/kernel/input/drv/keyboard.c src/kernel/input/drv/8042_kbd.c src/kernel/input/keymaps/keymap.c src/kernel/input/keymaps/us.c src/kernel/tty/vt100.c src/kernel/user/sched.c
+C_SRCSKERN = src/kernel/main.c src/kernel/messaging/messaging.c src/kernel/messaging/drv/com.c src/kernel/messaging/drv/gerr.c src/kernel/messaging/drv/gvt.c src/kernel/mmu/pmm.c src/kernel/mmu/vmm.c src/kernel/mmu/kmalloc.c src/kernel/idt/panic.c src/kernel/idt/pic.c src/kernel/framebuffer/fb.c src/kernel/framebuffer/drv/vbe.c src/kernel/bootsplash.c src/kernel/helpers/terminus.c src/kernel/helpers/memory.c src/kernel/helpers/string.c src/kernel/helpers/datasrct.c src/kernel/framebuffer/bsman.c src/kernel/panic.c src/kernel/disk/disk.c src/kernel/disk/drv/ide.c src/kernel/cmdline.c src/kernel/pci/pci.c src/kernel/mtrr.c src/kernel/cpuid_c.c src/kernel/disk/mbr.c src/kernel/clock/clock.c src/kernel/clock/drv/rtc.c src/kernel/clock/drv/pit.c src/kernel/clock/rng.c src/kernel/disk/part/part.c src/kernel/disk/part/drv/ext2/ext2.c src/kernel/disk/part/drv/ext2/block.c src/kernel/disk/part/drv/ext2/inode.c src/kernel/disk/part/drv/ext2/dir.c src/kernel/disk/part/drv/ext2/file.c src/kernel/cpu/cpu.c src/kernel/input/input.c src/kernel/input/drv/keyboard.c src/kernel/input/drv/8042_kbd.c src/kernel/input/keymaps/keymap.c src/kernel/input/keymaps/us.c src/kernel/tty/vt100.c src/kernel/user/sched.c
 C_OBJSKERN = $(patsubst src/kernel/%.c,$(OBJDIRKERN)/%.o,$(C_SRCSKERN))
 ASM_OBJKERN = $(OBJDIRKERN)/stub.o $(OBJDIRKERN)/idt/isr.o $(OBJDIRKERN)/gdt.o $(OBJDIRKERN)/user/context.o
 LDSCRIPTKERN = src/kernel/linker.ld
 ELF_OUTPUTKERN = almond.elf
 OUTPUTKERN = almond.bin
+
+OBJDIRTESTS = obj/tests
+TEST_C_SRCS_STATIC = src/tests/toolchain.c
+TEST_C_OBJ_STATIC = $(OBJDIRTESTS)/toolchain.o
 
 ELF_OUTPUT = stage2.elf
 OUTPUT     = stage2.bin
@@ -35,6 +39,7 @@ OUTPUT     = stage2.bin
 .PHONY: all clean keymaps
 
 all: $(OBJDIR) $(OUTPUT) $(OBJDIRKERN) $(OUTPUTKERN)
+test: $(OBJDIRTESTS) $(TEST_C_OBJ_STATIC)
 keymaps: $(OBJDIR) $(OBJDIRKERN) $(KEYMAPS)
 
 # Ensure object directory exists
@@ -42,6 +47,10 @@ $(OBJDIR):
 	@echo "Making objdir"
 	mkdir -p $(OBJDIR)
 	mkdir -p $(OBJDIR)/drv
+
+$(OBJDIRTESTS):
+	@echo "Making objdirtests"
+	mkdir -p $(OBJDIRTESTS)
 
 $(OBJDIRKERN):
 	mkdir -p $(OBJDIRKERN)
@@ -118,6 +127,10 @@ $(ELF_OUTPUTKERN): $(ASM_OBJKERN) $(C_OBJSKERN) $(LDSCRIPTKERN)
 $(OUTPUTKERN): $(ELF_OUTPUTKERN)
 	@echo "OBJCOPY $@"
 	@$(OBJCOPY) -O binary $(ELF_OUTPUTKERN) $(OUTPUTKERN)
+
+$(OBJDIRTESTS)/%.o: src/tests/%.c
+	@echo "TEST $@"
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
 	rm -rf obj $(ELF_OUTPUT) $(OUTPUT) $(ELF_OUTPUTKERN) $(OUTPUTKERN) $(OBJDIR) $(OBJDIRKERN)
