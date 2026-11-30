@@ -15,7 +15,7 @@
 #include "string.h"
 
 extern disk_t disk_info[DISK_MAX];
-
+extern almond_handoff_t f;
 
 extern uint8_t mmap_buf[1536];
 extern uint16_t mmap_count;
@@ -57,7 +57,6 @@ mainmenu:
           bl_vga_write(" ABL: kernel autoload failed.\n", 0x04);
           goto mainmenu;
         }
-        almond_handoff_t f;
         f.cmdline[0] = '\0';
         append_string(f.cmdline, "root=", sizeof(f.cmdline));
         append_string(f.cmdline, disk_info[disk_n].pretty_name,
