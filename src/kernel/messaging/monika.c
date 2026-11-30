@@ -43,9 +43,18 @@
 
 #include "messaging.h"
 #include "kernel_types.h"
+#include "helpers/datasrct.h"
+#include "mmu/kmalloc.h"
+#include "panic.h"
 
 monika_features_t monika_features;
+kqlist_t *monika_message_q;
 
 void monika_init(void) {
-
+  int res;
+  monika_message_q = datasrct_kqlist_init(monika_features.defll, kfree, &res);
+  if (res != D_RSUCCESS) {
+    panic_printa(0xd0cb, "MONIKA_KQLIST_FAIL");
+    // NOTREACHED
+  }
 }
