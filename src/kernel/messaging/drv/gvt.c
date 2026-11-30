@@ -26,14 +26,19 @@ static void gvt_newline(void) {
   gvt_context.x = 0;
 
   if (gvt_context.y + 16 >= fb0.height) {
+/*
     fb0.scroll_up(16, 0x00000000, &fb0);
     gvt_context.y = (fb0.height >= 16) ? fb0.height - 16 : 0;
+*/
+    fb0.clear(0x00000000, &fb0);
+    gvt_context.x = 0;
+    gvt_context.y = 0;
   } else {
     gvt_context.y += 16;
   }
 }
 
-void gvt_send_message(char *msg) {
+void gvt_send_message(const char *msg) {
   if (!gvt_context.gvt_enabled)
     return;
   for (int i = 0; msg[i] != '\0'; ++i) {

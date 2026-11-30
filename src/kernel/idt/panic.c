@@ -293,12 +293,20 @@ __asm__ volatile ("mov %%cr2, %0" : "=r"(cr2));
   }
 
   if (a->int_no >= 0x20) {
-    if (a->int_no >= 32 && a->int_no <= 47) {
-      if (isr_callbacks[a->int_no - 32] != NULL) {
-        isr_callbacks[a->int_no - 32](a->int_no - 32);  // fire IRQ callback
-      }                                                 // send IRQ no, back relative
+    uint8_t irq = (uint8_t)(a->int_no - 0x20);
+
+    if (irq < 16) {
+      // A PIT callback may switch stacks. Acknowledge IRQ0 first so the PIC
+      // does not keep the timer in service while the outgoing task is paused.
+      if (irq == 0)
+        pic_send_eoi(irq);
+
+      if (isr_callbacks[irq] != NULL)
+        isr_callbacks[irq](irq);
+
+      if (irq != 0)
+        pic_send_eoi(irq);
     }
-    pic_send_eoi((uint8_t)(a->int_no - 0x20)); // send EOI
   }
 }
 

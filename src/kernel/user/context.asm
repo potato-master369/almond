@@ -15,7 +15,8 @@ extern kernel_tss
 %define TSS.ESP0       4
 %define TCB.CR3        16
 %define TCB.NEXT       20
-%define TCB.STATE      24
+%define TCB.TIME_USED  24
+%define TCB.STATE      28
 
 global switch_to_task
 global start_first_task

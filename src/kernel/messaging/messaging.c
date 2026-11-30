@@ -8,14 +8,14 @@
 #include "drv/gerr.h"
 #include "drv/gvt.h"
 
-void message_send_message(const char *message);
+void message_send_message(uint8_t loglevel, const char *message);
 void message_init(void) {
   // init drivers
   com_set_baud(); // sets to 38.4K baud cos the default 8250 emulation is slow af
-  message_send_message(" message: service begun\n");
+  message_send_message(0, " message: service begun\n");
 }
 
-void message_send_message(const char *message) {
+void message_send_message(uint8_t loglevel, const char *message) {
   int i = 0;
   bsman_update(message);
   gvt_send_message(message);
