@@ -155,7 +155,7 @@ int mtrr_init(void) {
   almond_cpuid_req(1, 0, &cpu);
 
   if (!(cpu.edx & (1U << 5)) || !(cpu.edx & (1U << 12))) {
-    message_send_message(" mtrr: el no supporto la MTRR tortilas tacos\n");
+    message_send_message(MESSAGING_L_INFO, " mtrr: el no supporto la MTRR tortilas tacos\n");
     return -1;
   }
 
@@ -163,7 +163,7 @@ int mtrr_init(void) {
     bits = mtrr_extended_cpuid_eax(0x80000008U) & 0xFF;
 
   if (bits < 32 || bits > 52) {
-    message_send_message(" mtrr: el no supporto la MTRR tortilas tacos: bits < 32 or bits > 52\n");
+    message_send_message(MESSAGING_L_INFO, " mtrr: el no supporto la MTRR tortilas tacos: bits < 32 or bits > 52\n");
     return -1;
   }
 

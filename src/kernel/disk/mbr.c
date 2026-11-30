@@ -22,7 +22,7 @@ void mbr_init_disk(disk_info_t *a) {
   if (s == DISK_ERR_HW || s == DISK_ERR_PERM || s == DISK_ERR_RANGE)
 	  return; // disk errored out, scratch contains garbage!
   if (scratch[0x1fe] == 0x55 && scratch[0x1ff] == 0xAA) {
-    message_send_message(" mbr: found!\n");
+    message_send_message(MESSAGING_L_INFO, " mbr: found!\n");
     a->is_mbr = true;
   } else {
     a->is_mbr = false;

@@ -48,12 +48,12 @@ __attribute__((noreturn)) void task_exit_halt(void) {
 // Dummy tasks used for testing
 void dummy_task(void) {
   for (;;) {
-    message_send_message(" dummy task 1\n");
+    message_send_message(MESSAGING_L_INFO, " dummy task 1\n");
   }
 }
 void dummy_task2(void) {
   for (;;) {
-    message_send_message(" dummy task 2\n");
+    message_send_message(MESSAGING_L_INFO, " dummy task 2\n");
   }
 }
 
@@ -94,7 +94,7 @@ void sched_init(void) {
   first = create_new_task(0, dummy_task);
   second = create_new_task(1, dummy_task2);
   if (!first || !second) {
-    message_send_message("ERR:sched: failed to create test tasks\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:sched: failed to create test tasks\n");
     for (;;)
       __asm__ volatile("hlt");
   }
@@ -105,7 +105,7 @@ void sched_init(void) {
 
   pit_set_scheduler_callback(sched_schedule);
   start_first_task(first); // preemptive scheduling starts on PIT ticks
-  message_send_message(" sched: init returned unexpectedly\n");
+  message_send_message(MESSAGING_L_INFO, " sched: init returned unexpectedly\n");
 }
 
 void task_startup(kernel_task_entry_t entry) {

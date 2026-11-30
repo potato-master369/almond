@@ -60,22 +60,22 @@ void kmain(almond_handoff_t *f) {
   gdt_install();
   if (f->magic[0] != 'a' || f->magic[1] != 'l' || f->magic[2] != 'm' ||
       f->magic[3] != 'o' || f->magic[4] != 'n' || f->magic[5] != 'd') {
-    message_send_message(" kmain: invalid magic\n");
+    message_send_message(MESSAGING_L_INFO, " kmain: invalid magic\n");
     panic_printa(0xD001, "INVALID_MAGIC");
   }
   handoff_kerncopy = *f;
   cmdline_parse_cmdline(handoff_kerncopy.cmdline);
   message_init();
   idt_init();
-  message_send_message(" kmain: cmdline: ");
-  message_send_message(handoff_kerncopy.cmdline);
-  message_send_message("\n");
+  message_send_message(MESSAGING_L_INFO, " kmain: cmdline: ");
+  message_send_message(MESSAGING_L_INFO, handoff_kerncopy.cmdline);
+  message_send_message(MESSAGING_L_INFO, "\n");
   char buf[64];
   itoa((int)(handoff_kerncopy.mmap_ptr), buf);
-  message_send_message(" kmain: mmap pointer at ");
-  message_send_message(buf);
-  message_send_message("\n");
-  message_send_message(buf);
+  message_send_message(MESSAGING_L_INFO, " kmain: mmap pointer at ");
+  message_send_message(MESSAGING_L_INFO, buf);
+  message_send_message(MESSAGING_L_INFO, "\n");
+  message_send_message(MESSAGING_L_INFO, buf);
   pmm_process_e820(handoff_kerncopy.mmap_ptr, handoff_kerncopy.mmap_count);
   vmm_init();
   kmalloc_init();
@@ -113,40 +113,40 @@ dontdrawgboot:
   if (!core_featuremask.bsman)
     bsman_init();
   boottime = clock_init();
-  message_send_message(" kmain: quack!\n");
+  message_send_message(MESSAGING_L_INFO, " kmain: quack!\n");
   cpu_init();
   rng_seed(ctime); // seed on current time
   pci_init();
   disk_init();
-  message_send_message(" kmain: will now attempt to mount rootfs.\n");
+  message_send_message(MESSAGING_L_INFO, " kmain: will now attempt to mount rootfs.\n");
   char prettyname[32];
   uint32_t partition;
   if (!rootdisk_parse(rootdisk, prettyname, sizeof(prettyname), &partition)) {
-    message_send_message("ERR:kmain: invalid param for root device!\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:kmain: invalid param for root device!\n");
     panic_printa(0xD07B, "ROOT_M_FAIL");
   }
 
   // mount le part
   uint8_t root_d_i = disk_get_by_prettyname(prettyname);
   if (root_d_i == 255) {
-    message_send_message("ERR:kmain: no such disk by prettyname!\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:kmain: no such disk by prettyname!\n");
     panic_printa(0xD07B, "ROOT_M_FAIL");
   }
   disk_info_t *root_d_p = disk_get_disk(root_d_i);
   res = part_mount_drive(root_d_p, partition, 'c', rootfstype);
   switch (res) {
     case -1:
-	    message_send_message("ERR:kmain: root partition not available!\n");
+	    message_send_message(MESSAGING_L_ERROR, "ERR:kmain: root partition not available!\n");
 	    panic_printa(0xD07B, "ROOT_M_FAIL");
 	    // NOTREACHED
 	    break; // make gcc stfu
     case -2:
-	    message_send_message("ERR:kmain: failed to mount root partition!\n");
+	    message_send_message(MESSAGING_L_ERROR, "ERR:kmain: failed to mount root partition!\n");
 	    panic_printa(0xD07B, "ROOT_M_FAIL");
 	    // NOTREACHED
 	    break; // make gcc stfu
     case 0:
-	    message_send_message(" kmain: mounted root successfully!\n");
+	    message_send_message(MESSAGING_L_INFO, " kmain: mounted root successfully!\n");
 	    break;
   }
 
@@ -156,7 +156,7 @@ dontdrawgboot:
   char message[256] = " kmain: ms since boot: ";
   append_uint(message, clock_get_ms_since_boot(), sizeof(message));
   append_string(message, "\n", sizeof(message));
-  message_send_message(message);
+  message_send_message(MESSAGING_L_INFO, message);
 
   gvt_disable();
   bsman_exit();

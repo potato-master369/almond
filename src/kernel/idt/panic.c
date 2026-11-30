@@ -312,7 +312,7 @@ __asm__ volatile ("mov %%cr2, %0" : "=r"(cr2));
 
 #define IDT_GATE_REG(n) idt_set_gate(n, (uint32_t)isr##n, 0x08, 0x8E)
 void idt_init(void) {
-  message_send_message(" idt: init\n");
+  message_send_message(MESSAGING_L_INFO, " idt: init\n");
   pic_remap(0x20, 0x28); // prevent conflicts
   pic_disable();
   // init ISR callbacks

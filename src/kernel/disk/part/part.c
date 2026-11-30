@@ -166,7 +166,7 @@ static int part_open_on(partition_info_t *part, almond_filehandle_t *out,
   int rc;
 
   if (part == NULL || !part->present || part->openstream == NULL) {
-    message_send_message("ERR:part: open on unavailable partition\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: open on unavailable partition\n");
     return ENOENT;
   }
 
@@ -205,7 +205,7 @@ int kopen(almond_filehandle_t *out, const char *path, const char *mode) {
   uint32_t i;
 
   if (out == NULL || path == NULL || !part_mode_valid(mode)) {
-    message_send_message("ERR:part: invalid open request\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: invalid open request\n");
     return EINVAL;
   }
 
@@ -218,7 +218,7 @@ int kopen(almond_filehandle_t *out, const char *path, const char *mode) {
 
   out->id = part_gen_handle_id();
   if (out->id == 0) {
-    message_send_message("ERR:part: file handle table full\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: file handle table full\n");
     return EVFLOW;
   }
 
@@ -240,7 +240,7 @@ int kopen(almond_filehandle_t *out, const char *path, const char *mode) {
   }
 
   if (rc != 0) {
-    message_send_message("ERR:part: open failed\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: open failed\n");
     part_dismember_handle_id(out->id);
     out->id = 0;
     out->fsid = 0;
@@ -256,7 +256,7 @@ int kclose(almond_filehandle_t *f) {
   int rc = 0;
 
   if (f == NULL || f->id == 0 || f->id > PART_MAX_OPEN) {
-    message_send_message("ERR:part: invalid close request\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: invalid close request\n");
     return EINVAL;
   }
 
@@ -264,7 +264,7 @@ int kclose(almond_filehandle_t *f) {
   if (part != NULL && part->closestream != NULL) {
     rc = part->closestream(f);
     if (rc != 0)
-      message_send_message("ERR:part: close failed\n");
+      message_send_message(MESSAGING_L_ERROR, "ERR:part: close failed\n");
   }
 
   part_dismember_handle_id(f->id);
@@ -281,7 +281,7 @@ int kread(almond_filehandle_t *fh, void *buf, uint32_t count) {
   partition_info_t *part;
 
   if (fh == NULL || fh->id == 0 || (buf == NULL && count != 0)) {
-    message_send_message("ERR:part: invalid read request");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: invalid read request");
     return EINVAL;
   }
   if (count == 0)
@@ -291,7 +291,7 @@ int kread(almond_filehandle_t *fh, void *buf, uint32_t count) {
 
   part = part_from_fsid(fh->fsid);
   if (part == NULL || part->read == NULL) {
-    message_send_message("ERR:part: no such partition\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: no such partition\n");
     return ENOENT;
   }
   return part->read(fh, buf, (int)count);
@@ -301,7 +301,7 @@ int kwrite(almond_filehandle_t *fh, const void *buf, uint32_t count) {
   partition_info_t *part;
 
   if (fh == NULL || fh->id == 0 || (buf == NULL && count != 0)) {
-    message_send_message("ERR:part: invalid write request\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: invalid write request\n");
     return EINVAL;
   }
   if (count == 0)
@@ -311,7 +311,7 @@ int kwrite(almond_filehandle_t *fh, const void *buf, uint32_t count) {
 
   part = part_from_fsid(fh->fsid);
   if (part == NULL || part->write == NULL) {
-    message_send_message("ERR:part: no such partition\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: no such partition\n");
     return ENOENT;
   }
   return part->write(fh, (void *)buf, (int)count);
@@ -382,7 +382,7 @@ int kstat(almond_stat_t *out, const char *path) {
   uint32_t i;
 
   if (out == NULL || path == NULL) {
-    message_send_message("ERR:part: stat EINVAL\n");
+    message_send_message(MESSAGING_L_ERROR, "ERR:part: stat EINVAL\n");
     return EINVAL;
   }
 
@@ -392,7 +392,7 @@ int kstat(almond_stat_t *out, const char *path) {
       return ENOENT;
     part = &part_db[drive];
     if (!part->present || part->stat == NULL) {
-      message_send_message("ERR: part: stat no such partition\n");
+      message_send_message(MESSAGING_L_ERROR, "ERR: part: stat no such partition\n");
       return ENOENT;
     }
 
@@ -401,7 +401,7 @@ int kstat(almond_stat_t *out, const char *path) {
     if (rc == 0)
       *out = tmp;
     else
-      message_send_message("ERR: part: stat could not stat\n");
+      message_send_message(MESSAGING_L_ERROR, "ERR: part: stat could not stat\n");
     return rc;
   }
 
@@ -419,7 +419,7 @@ int kstat(almond_stat_t *out, const char *path) {
     }
   }
   if (rc == ENOENT)
-    message_send_message(" part: could not stat the file\n");
+    message_send_message(MESSAGING_L_INFO, " part: could not stat the file\n");
   return rc;
 }
 

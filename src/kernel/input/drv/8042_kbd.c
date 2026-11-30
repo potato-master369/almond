@@ -462,7 +462,7 @@ static bool_t ps2_keyboard_command(uint8_t command) {
     }
 
     if (!resend) {
-      message_send_message("ERR:PS/2 timeout waiting for ACK\n");
+      message_send_message(MESSAGING_L_ERROR, "ERR:PS/2 timeout waiting for ACK\n");
       return false;
     }
   }
@@ -559,10 +559,10 @@ static bool_t probe_8042_no_acpi(void) {
 int kbd_8042_init(void) {
   pic_disable_irq(0);
   uint32_t flags = irq_save();
-  message_send_message(" 8042_kbd: init\n");
+  message_send_message(MESSAGING_L_INFO, " 8042_kbd: init\n");
   if (!probe_8042_no_acpi())
     goto fail;
-  message_send_message(" 8042_kbd: interrupts will be temporarily halted...\n");
+  message_send_message(MESSAGING_L_INFO, " 8042_kbd: interrupts will be temporarily halted...\n");
   __asm__ volatile("cli"); // interrupts go bye bye
   if (!ps2_controller_write(CMD_DISABLE_PORT1))
     goto fail;
@@ -612,11 +612,11 @@ int kbd_8042_init(void) {
   irq_restore(flags);
   __asm__ volatile("sti");
   pic_enable_irq(0);
-  message_send_message(" 8042_kbd: finish init\n");
+  message_send_message(MESSAGING_L_INFO, " 8042_kbd: finish init\n");
   return 0;
 fail:
   pic_disable_irq(0);
-  message_send_message("ERR:8042_kbd: Could not initialize P/S2 keyboard!!!\n");
+  message_send_message(MESSAGING_L_ERROR, "ERR:8042_kbd: Could not initialize P/S2 keyboard!!!\n");
   irq_restore(flags);
   __asm__ volatile("sti");
   return 1;

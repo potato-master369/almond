@@ -40,13 +40,13 @@ void keyboard_queue_keystroke(uint16_t keycode, uint8_t pressed) {
 }
 
 int keyboard_init(void) {
-  message_send_message(" keyboard: init\n");
+  message_send_message(MESSAGING_L_INFO, " keyboard: init\n");
   input_keyboard_context.modifiers.num = 0;
   input_keyboard_context.numlock = false;
   input_keyboard_context.scrlock = false;
   input_keyboard_context.spare = 0;
   if (kbd_8042_init() == 0)
 	  return 0;
-  message_send_message(" Keyboard: no keyboard found\n");
+  message_send_message(MESSAGING_L_INFO, " Keyboard: no keyboard found\n");
   return 1;
 }

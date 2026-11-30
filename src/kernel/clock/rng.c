@@ -13,7 +13,7 @@
 static uint32_t rng_state = 1;
 
 void rng_seed(uint32_t sihh) { 
-  message_send_message(" rng: setting seed\n");
+  message_send_message(MESSAGING_L_INFO, " rng: setting seed\n");
   rng_state = sihh ? sihh : 1; 
 }
 

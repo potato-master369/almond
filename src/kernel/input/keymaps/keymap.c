@@ -27,10 +27,10 @@ static void _keymap_init_fallback(void) {
 }
 
 void keymap_init(void) {
-  message_send_message(" keymap: initialising console keymaps...\n");
+  message_send_message(MESSAGING_L_INFO, " keymap: initialising console keymaps...\n");
   almond_stat_t st;
   almond_filehandle_t fh;
-  message_send_message(" keymap: Loading C:/Almond/SYSTEM/cur.akm...\n");
+  message_send_message(MESSAGING_L_INFO, " keymap: Loading C:/Almond/SYSTEM/cur.akm...\n");
   if (kstat(&st, "C:/Almond/SYSTEM/cur.akm") != 0) {
 	  _keymap_init_fallback(); // check if the file exists
 	  return;
@@ -38,14 +38,14 @@ void keymap_init(void) {
   almond_keymap_t *k = kmalloc(st.size + 1);
   if (kopen(&fh, "C:/Almond/SYSTEM/cur.akm", "r") != 0) {
     kfree(k);
-    message_send_message("WARN:keymap: could not open C:/Almond/SYSTEM/cur.akm\n");
+    message_send_message(MESSAGING_L_WARN, "WARN:keymap: could not open C:/Almond/SYSTEM/cur.akm\n");
     _keymap_init_fallback();
     return;
   }
   if (kread(&fh, k, st.size) < 0) {
     kfree(k);
     kclose(&fh);
-    message_send_message("WARN:keymap: could not read C:/Almond/SYSTEM/cur.akm\n");
+    message_send_message(MESSAGING_L_WARN, "WARN:keymap: could not read C:/Almond/SYSTEM/cur.akm\n");
     _keymap_init_fallback();
     return;
   }
@@ -53,13 +53,13 @@ void keymap_init(void) {
   if (k->magic[0] != 'a' || k->magic[1] != 'k' || k->magic[2] != 'm' || k->magic[3] != 'p' || k->len <= 0) {
     kfree(k);
     kclose(&fh);
-    message_send_message("WARN:keymap: C:/Almond/SYSTEM/cur.akm is NOT a valid keymap.\n");
+    message_send_message(MESSAGING_L_WARN, "WARN:keymap: C:/Almond/SYSTEM/cur.akm is NOT a valid keymap.\n");
     _keymap_init_fallback();
     return;
   }
 
   cur_kmap = k; // will never be freed cos memory will be used until shutdown
-  message_send_message(" keymap: C:/Almond/SYSTEM/cur.akm successfully loaded!\n");
+  message_send_message(MESSAGING_L_INFO, " keymap: C:/Almond/SYSTEM/cur.akm successfully loaded!\n");
 
   kclose(&fh);
   return;

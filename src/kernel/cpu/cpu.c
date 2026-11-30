@@ -42,10 +42,10 @@ void cpu_init(void) {
   uint32_t brand[12];
   char msgbuf[256];
   uint32_t max_leaf, family = 0, features_edx = 0;
-  message_send_message(" cpu: enumerating CPUs...\n");
-  message_send_message("WARN:cpu: this is practically a stub, so MP n shit doesnt work yet!\n");
+  message_send_message(MESSAGING_L_INFO, " cpu: enumerating CPUs...\n");
+  message_send_message(MESSAGING_L_WARN, "WARN:cpu: this is practically a stub, so MP n shit doesnt work yet!\n");
   if (!cpuid_supported()) {
-    message_send_message("WARN:cpu: CPUID is not supported. Will assume this is an \"*-Unknown*-* Intel 386/486\"\n");
+    message_send_message(MESSAGING_L_WARN, "WARN:cpu: CPUID is not supported. Will assume this is an \"*-Unknown*-* Intel 386/486\"\n");
     cpus[0].cpu_id = 0;
     cpus[0].core_id = 0;
     strcpy(cpus[0].prettyname, "Intel 386/486");
@@ -70,7 +70,7 @@ void cpu_init(void) {
   strcpy(msgbuf, " cpu: mfg ");
   append_string(msgbuf, cpus[0].mfg, sizeof(msgbuf));
   append_string(msgbuf, "\n", sizeof(msgbuf));
-  message_send_message(msgbuf);
+  message_send_message(MESSAGING_L_INFO, msgbuf);
 
   almond_cpuid_req(0x80000000u, 0, &r);
   if (r.eax >= 0x80000004u) {
@@ -87,7 +87,7 @@ void cpu_init(void) {
     strcpy(msgbuf, " cpu: prettyname ");
     append_string(msgbuf, cpus[0].prettyname, sizeof(msgbuf));
     append_string(msgbuf, "\n", sizeof(msgbuf));
-    message_send_message(msgbuf);
+    message_send_message(MESSAGING_L_INFO, msgbuf);
     return;
   }
 
@@ -104,5 +104,5 @@ void cpu_init(void) {
   strcpy(msgbuf, " cpu: prettyname ");
   append_string(msgbuf, cpus[0].prettyname, sizeof(msgbuf));
   append_string(msgbuf, "\n", sizeof(msgbuf));
-  message_send_message(msgbuf);
+  message_send_message(MESSAGING_L_INFO, msgbuf);
 }

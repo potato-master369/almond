@@ -156,29 +156,29 @@ void pmm_process_e820(e820_mmap_t *f, uint16_t mmap_count) {
   for (uint16_t i = 0; i < mmap_count; ++i) {
     uint64_t length = f->entries[i].region_len;
     utoa64(f->entries[i].base_addr, reportbuf);
-    message_send_message(reportbuf);
-    message_send_message(" : ");
+    message_send_message(MESSAGING_L_INFO, reportbuf);
+    message_send_message(MESSAGING_L_INFO, " : ");
 
     utoa64(length, reportbuf);
-    message_send_message(reportbuf);
+    message_send_message(MESSAGING_L_INFO, reportbuf);
 
     switch (f->entries[i].region_type) {
     case 1:
     case 7:
-      message_send_message(" US\n");
+      message_send_message(MESSAGING_L_INFO, " US\n");
 
       total_mem += length;
       break;
 
-    case 2: message_send_message(" RS\n"); break;
-    case 3: message_send_message(" AR\n"); break;
-    case 4: message_send_message(" NS\n"); break;
-    case 5: message_send_message(" BAD!\n"); break;
+    case 2: message_send_message(MESSAGING_L_INFO, " RS\n"); break;
+    case 3: message_send_message(MESSAGING_L_INFO, " AR\n"); break;
+    case 4: message_send_message(MESSAGING_L_INFO, " NS\n"); break;
+    case 5: message_send_message(MESSAGING_L_INFO, " BAD!\n"); break;
     default:
       itoa(f->entries[i].region_type, reportbuf);
-      message_send_message(" INVALID TYPE: ");
-      message_send_message(reportbuf);
-      message_send_message("\n");
+      message_send_message(MESSAGING_L_INFO, " INVALID TYPE: ");
+      message_send_message(MESSAGING_L_INFO, reportbuf);
+      message_send_message(MESSAGING_L_INFO, "\n");
       break;
     }
 
@@ -201,11 +201,11 @@ void pmm_process_e820(e820_mmap_t *f, uint16_t mmap_count) {
   }
 
   utoa64(total_mem_all / 1024, reportbuf);
-  message_send_message(reportbuf);
-  message_send_message("KiB, ");
+  message_send_message(MESSAGING_L_INFO, reportbuf);
+  message_send_message(MESSAGING_L_INFO, "KiB, ");
   utoa64(total_mem / 1024, reportbuf);
-  message_send_message(reportbuf);
-  message_send_message(" OK\n");
+  message_send_message(MESSAGING_L_INFO, reportbuf);
+  message_send_message(MESSAGING_L_INFO, " OK\n");
 
   uint32_t bitmap_end = ((uint32_t)&_kernel_virt_end - 0xC8000000) + 0x00100000;
   bitmap_end += (PHYS_B_TO_PAGE(pmm_size_mem) + 7) / 8;
@@ -224,8 +224,8 @@ void pmm_process_e820(e820_mmap_t *f, uint16_t mmap_count) {
     }
   }
   itoa((int)free_pages, reportbuf);
-  message_send_message("PMM free pages: ");
-  message_send_message(reportbuf);
-  message_send_message("\n");
+  message_send_message(MESSAGING_L_INFO, "PMM free pages: ");
+  message_send_message(MESSAGING_L_INFO, reportbuf);
+  message_send_message(MESSAGING_L_INFO, "\n");
 }
 

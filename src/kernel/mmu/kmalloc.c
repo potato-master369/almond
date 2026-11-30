@@ -64,7 +64,7 @@ static void *kmalloc_map_pages(uint32_t count) {
   vmm_pagemap_t pagemap = vmm_current_pagemap();
 
   if (virtual_address == 0) {
-    message_send_message(" kmalloc: no virtual run\n");
+    message_send_message(MESSAGING_L_INFO, " kmalloc: no virtual run\n");
     return 0;
   }
   for (page = 0; page < count; ++page) {
@@ -72,9 +72,9 @@ static void *kmalloc_map_pages(uint32_t count) {
     if (physical_page == PMM_INVALID_PAGE) {
       char progress[16];
       itoa((int)page, progress);
-      message_send_message(" kmalloc: physical pages exhausted after ");
-      message_send_message(progress);
-      message_send_message(" pages\n");
+      message_send_message(MESSAGING_L_INFO, " kmalloc: physical pages exhausted after ");
+      message_send_message(MESSAGING_L_INFO, progress);
+      message_send_message(MESSAGING_L_INFO, " pages\n");
       while (page != 0) {
         uint32_t state;
         --page;
@@ -86,7 +86,7 @@ static void *kmalloc_map_pages(uint32_t count) {
     }
     vmm_map_phys_to_virt(pagemap, physical_page << 12, virtual_address + page * VMM_PAGE_SIZE);
     if ((vmm_get_page_state(pagemap, virtual_address + page * VMM_PAGE_SIZE) & 1u) == 0) {
-      message_send_message(" kmalloc: page mapping failed\n");
+      message_send_message(MESSAGING_L_INFO, " kmalloc: page mapping failed\n");
       pmm_bitmap_free(physical_page);
       while (page != 0) {
         uint32_t state;

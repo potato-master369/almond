@@ -47,13 +47,13 @@ static void vt100_reset(void) {
 }
 
 void vt100_init(void) {
-  message_send_message(" vt100: init\n");
+  message_send_message(MESSAGING_L_INFO, " vt100: init\n");
   vt100_reset();
   fb0.clear(0x000000FF, &fb0);
   vt100_context.x = 0;
   vt100_context.y = 0;
   fb0.update_fb(&fb0);
-  message_send_message(" vt100: init success\n");
+  message_send_message(MESSAGING_L_INFO, " vt100: init success\n");
   fb0.update_fb(&fb0);
 }
 

@@ -42,7 +42,7 @@ int64_t clock_init(void) {
 
   ktime_callbacks = datasrct_kvector_new(3, &res);
   if (!ktime_callbacks || res != D_RSUCCESS) {
-    message_send_message("ERROR:clock: could not init callback vector; halt\n");
+    message_send_message(MESSAGING_L_ERROR, "ERROR:clock: could not init callback vector; halt\n");
     panic_printa(0xD0CA, "CLOCK_VECTOR_FAIL");
   }
   retired_callbacks = NULL;

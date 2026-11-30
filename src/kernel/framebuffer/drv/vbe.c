@@ -233,19 +233,19 @@ static void vbe_log_u32(char *label, uint32_t v, bool_t hex) {
     itoa(v, numbuf);
   append_string(buf, numbuf, sizeof(buf));
   append_string(buf, "\n", sizeof(buf));
-  message_send_message(buf);
+  message_send_message(MESSAGING_L_INFO, buf);
 }
 
 void vbe_init(fb_surface_t *target) {
   uint32_t bytes_per_pixel = (handoff_kerncopy.vbe_bpp + 7) / 8;
 
-  message_send_message(" vbe:");
+  message_send_message(MESSAGING_L_INFO, " vbe:");
   vbe_log_u32(" framebuffer at: ", handoff_kerncopy.vbe_framebuffer, true);
   vbe_log_u32(" pitch=", handoff_kerncopy.vbe_pitch, false);
   vbe_log_u32(" width=", handoff_kerncopy.vbe_width, false);
   vbe_log_u32(" height=", handoff_kerncopy.vbe_height, false);
   vbe_log_u32(" bpp=", handoff_kerncopy.vbe_bpp, false);
-  message_send_message("\n");
+  message_send_message(MESSAGING_L_INFO, "\n");
 
   uint32_t physical_base = handoff_kerncopy.vbe_framebuffer & ~0xFFFu;
   uint32_t page_offset = handoff_kerncopy.vbe_framebuffer & 0xFFFu;
@@ -266,7 +266,7 @@ void vbe_init(fb_surface_t *target) {
       handoff_kerncopy.vbe_red_position > 31 ||
       handoff_kerncopy.vbe_green_position > 31 ||
       handoff_kerncopy.vbe_blue_position > 31) {
-    message_send_message(" vbe: invalid mode info, not initializing\n");
+    message_send_message(MESSAGING_L_INFO, " vbe: invalid mode info, not initializing\n");
     return;
   }
 
@@ -288,7 +288,7 @@ void vbe_init(fb_surface_t *target) {
   // so basically we ignore if MTRR cant work cos like issok either way
   bool_t wc_ok = (mtrr_init() == 0);
   if (!wc_ok)
-    message_send_message(" vbe: could not init mtrr\n");
+    message_send_message(MESSAGING_L_INFO, " vbe: could not init mtrr\n");
 
   if (wc_ok) {
     uint32_t p = physical_base;
@@ -300,7 +300,7 @@ void vbe_init(fb_surface_t *target) {
         size <<= 1;
 
       if (mtrr_set_region(p, size, MTRR_TYPE_WC) != 0) {
-        message_send_message(" vbe: could not set region to WC\n");
+        message_send_message(MESSAGING_L_INFO, " vbe: could not set region to WC\n");
         wc_ok = false;
         break;
       }
@@ -331,13 +331,13 @@ void vbe_init(fb_surface_t *target) {
   if (wc_ok)
     mtrr_enable(true);
   else
-    message_send_message(" vbe: failed to configure MTRR for framebuffer\n");
+    message_send_message(MESSAGING_L_INFO, " vbe: failed to configure MTRR for framebuffer\n");
 
   vbe_framebuffer = (volatile uint8_t *)(VBE_VIRT_BASE + page_offset);
 
   vbe_2buf = kmalloc(framebuffer_size);
   if (vbe_2buf == 0) {
-    message_send_message(" vbe: failed to allocate 2nd framebuffer\n");
+    message_send_message(MESSAGING_L_INFO, " vbe: failed to allocate 2nd framebuffer\n");
     vbe_2buf = (uint8_t *)vbe_framebuffer;
     vbe_direct = true; // draw straight to the card; flush becomes a no-op
   } else {
@@ -358,5 +358,5 @@ void vbe_init(fb_surface_t *target) {
   target->fill_rect = vbe_fill_rect;
   target->update_fb = vbe_update_fb;
 
-  message_send_message(" vbe: initf\n");
+  message_send_message(MESSAGING_L_INFO, " vbe: initf\n");
 }

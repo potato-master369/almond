@@ -22,7 +22,7 @@ disk_info_t disk_db[DISK_MAX]; // fxck unix
 partition_info_t part_db[26]; // A:/, B:/ etc
 
 void disk_init(void) {
-  message_send_message(" disk: init\n");
+  message_send_message(MESSAGING_L_INFO, " disk: init\n");
   // zero out
   for (int i = 0; i < DISK_MAX; ++i) {
     disk_db[i].present = false;
@@ -44,7 +44,7 @@ void disk_init(void) {
   // Initialise the partition table and mount any filesystems we recognise.
   part_init();
 
-  message_send_message(" disk: init finish\n");
+  message_send_message(MESSAGING_L_INFO, " disk: init finish\n");
 }
 
 uint8_t disk_get_by_prettyname(const char *pretty_name) {

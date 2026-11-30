@@ -32,9 +32,9 @@ void cmdline_parse_cmdline(const char *cmdline) {
     }
     wordbuf[p] = '\0'; // null-terminate
     // parse
-    message_send_message(" cmdline: word \"");
-    message_send_message(wordbuf);
-    message_send_message("\"\n");
+    message_send_message(MESSAGING_L_INFO, " cmdline: word \"");
+    message_send_message(MESSAGING_L_INFO, wordbuf);
+    message_send_message(MESSAGING_L_INFO, "\"\n");
     if (strncmp(wordbuf, "root=", 5) == 0) {
       strcpy(rootdisk, wordbuf + 5);
       checkmask |= (1U << 0);
@@ -59,7 +59,7 @@ void cmdline_parse_cmdline(const char *cmdline) {
         com_featureset.com2 = true;
         break;
       default:
-        message_send_message("WARN:cmdline: unknown com.com* setting\n");
+        message_send_message(MESSAGING_L_WARN, "WARN:cmdline: unknown com.com* setting\n");
         break;
       }
     } else if (strncmp(wordbuf, "-com.com", 8) == 0 && wordbuf[8] != '\0') {
@@ -71,14 +71,14 @@ void cmdline_parse_cmdline(const char *cmdline) {
         com_featureset.com2 = false;
         break;
       default:
-        message_send_message("WARN:cmdline: unknown com.com* setting\n");
+        message_send_message(MESSAGING_L_WARN, "WARN:cmdline: unknown com.com* setting\n");
         break;
       }
     } else {
       char msgbuf[256] = "WARN:cmdline: unrecognised option: ";
       append_string(msgbuf, wordbuf, sizeof(msgbuf));
       append_string(msgbuf, "\n", sizeof(msgbuf));
-      message_send_message(msgbuf);
+      message_send_message(MESSAGING_L_INFO, msgbuf);
     }
     ++s;
   }

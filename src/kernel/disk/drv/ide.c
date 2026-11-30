@@ -209,7 +209,7 @@ uint8_t ide_write(disk_info_t *self, uint32_t lba, uint32_t n, void *from) {
 }
 
 void ide_init(disk_info_t *container) {
-  message_send_message(" ide: discover\n");
+  message_send_message(MESSAGING_L_INFO, " ide: discover\n");
   // copied over from boot ide driver, modified
   uint16_t identity_buf[256];
   char rbuf2[128];
@@ -263,16 +263,16 @@ void ide_init(disk_info_t *container) {
     }
 
     /* // uncomment for test
-    message_send_message(" ide: id[0]=");
+    message_send_message(MESSAGING_L_INFO, " ide: id[0]=");
     itoa_hex(identity_buf[0], reportbuf);
-    message_send_message(reportbuf);
-    message_send_message(" id[60]=");
+    message_send_message(MESSAGING_L_INFO, reportbuf);
+    message_send_message(MESSAGING_L_INFO, " id[60]=");
     itoa_hex(identity_buf[60], reportbuf);
-    message_send_message(reportbuf);
-    message_send_message(" id[100]=");
+    message_send_message(MESSAGING_L_INFO, reportbuf);
+    message_send_message(MESSAGING_L_INFO, " id[100]=");
     itoa_hex(identity_buf[100], reportbuf);
-    message_send_message(reportbuf);
-    message_send_message("\n");
+    message_send_message(MESSAGING_L_INFO, reportbuf);
+    message_send_message(MESSAGING_L_INFO, "\n");
     */
 
     uint32_t total_sectors =
@@ -287,7 +287,7 @@ void ide_init(disk_info_t *container) {
                       (uint32_t)identity_buf[6];
     }
 
-    message_send_message(" ide: found!\n");
+    message_send_message(MESSAGING_L_INFO, " ide: found!\n");
 
     int slot = -1;
     for (int i = 0; i < DISK_MAX; ++i) {
@@ -308,7 +308,7 @@ void ide_init(disk_info_t *container) {
     strcpy(rbuf2, " ide: total_sectors ");
     append_uint(rbuf2, total_sectors, sizeof(rbuf2));
     append_string(rbuf2, "\n", sizeof(rbuf2));
-    message_send_message(rbuf2);
+    message_send_message(MESSAGING_L_INFO, rbuf2);
     container[slot].pretty_name[0] = 'i';
     container[slot].pretty_name[1] = 'd';
     container[slot].pretty_name[2] = 'e';

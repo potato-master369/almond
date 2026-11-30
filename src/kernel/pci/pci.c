@@ -499,7 +499,7 @@ void pci_check_func(uint8_t bus, uint8_t slot, uint8_t func) {
   itoa_hex(func, reportbuf);
   append_string(messagebuf, reportbuf, sizeof(messagebuf));
   append_string(messagebuf, "\n", sizeof(messagebuf));
-  message_send_message(messagebuf);
+  message_send_message(MESSAGING_L_INFO, messagebuf);
 }
 
 // helpers for our drivers :D
@@ -550,7 +550,7 @@ void pci_check_device(uint8_t bus, uint8_t device) {
 }
 
 void pci_init(void) {
-  message_send_message(" pci: init\n");
+  message_send_message(MESSAGING_L_INFO, " pci: init\n");
   for (uint16_t bus = 0; bus < 256; ++bus) {
     for (uint8_t slot = 0; slot < 32; ++slot) {
       pci_check_device(bus, slot);

@@ -7,10 +7,10 @@
 
 // setup drivers
 void input_init(void) {
-  message_send_message(" input: init\n");
+  message_send_message(MESSAGING_L_INFO, " input: init\n");
   if (keyboard_init() == 0)
 	  return;
-  message_send_message("ERR:input: No keyboard was detected! How the fuck are you gonna do anything now??? Ve vill halt the system...\n");
+  message_send_message(MESSAGING_L_ERROR, "ERR:input: No keyboard was detected! How the fuck are you gonna do anything now??? Ve vill halt the system...\n");
   __asm__ volatile ("cli");
   for (;;)
 	  ;

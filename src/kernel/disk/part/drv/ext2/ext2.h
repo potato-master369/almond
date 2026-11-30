@@ -11,8 +11,8 @@
 // takes a single string, so the value-based variants format the label and
 // number into a stack buffer first.
 static inline void ext2_log(const char *message) {
-  message_send_message(" ext2: ");
-  message_send_message(message);
+  message_send_message(MESSAGING_L_INFO, " ext2: ");
+  message_send_message(MESSAGING_L_INFO, message);
 }
 
 static inline void ext2_log_uint(const char *label, uint32_t value) {
@@ -23,7 +23,7 @@ static inline void ext2_log_uint(const char *label, uint32_t value) {
   append_string(buf, (char *)label, sizeof(buf));
   append_uint(buf, value, sizeof(buf));
   append_string(buf, (char *)"\n", sizeof(buf));
-  message_send_message(buf);
+  message_send_message(MESSAGING_L_INFO, buf);
 }
 
 static inline void ext2_log_str(const char *label, const char *value) {
@@ -34,7 +34,7 @@ static inline void ext2_log_str(const char *label, const char *value) {
   append_string(buf, (char *)label, sizeof(buf));
   append_string(buf, (char *)value, sizeof(buf));
   append_string(buf, (char *)"\n", sizeof(buf));
-  message_send_message(buf);
+  message_send_message(MESSAGING_L_INFO, buf);
 }
 
 // A filesystem ID is just the disk and partition number packed together, as

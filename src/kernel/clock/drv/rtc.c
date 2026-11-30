@@ -118,7 +118,7 @@ int rtc_read_clock(int64_t *to) {
   // disable interrupts
   __asm__ __volatile__ ("cli" : : : "memory");
 
-  message_send_message(" rtc: read\n");
+  message_send_message(MESSAGING_L_INFO, " rtc: read\n");
   rtc_Time_t ret;
   bool_t is_pm = false;
   char reportbuf[256] = " rtc: The current time is ";
@@ -171,7 +171,7 @@ int rtc_read_clock(int64_t *to) {
   append_string(reportbuf, ":", sizeof(reportbuf));
   append_uint(reportbuf, ret.second, sizeof(reportbuf));
   append_string(reportbuf, "\n", sizeof(reportbuf));
-  message_send_message(reportbuf);
+  message_send_message(MESSAGING_L_INFO, reportbuf);
   *to = rtc_conv_bios_to_unix64(ret.year, ret.month, ret.day, ret.hour, ret.minute, ret.second);
   // re-enable interrupts
   __asm__ __volatile__ ("sti" : : : "memory");

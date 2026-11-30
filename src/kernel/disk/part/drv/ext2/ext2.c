@@ -109,13 +109,13 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
 
   sb = (ext2_superblock_full_t *)kmalloc(sizeof(ext2_superblock_full_t));
   if (sb == NULL) {
-    message_send_message(" ext2: mount kmalloc fail!\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: mount kmalloc fail!\n");
     return false;
   }
 
   if (parent->read(parent, parent->partition_metadata[part_n].lba_start + 2, 2,
                    sb) != 0) {
-    message_send_message(" ext2: superblock read fail!\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: superblock read fail!\n");
     kfree(sb);
     return false;
   }
@@ -126,19 +126,19 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
   }
 
   if (sb->main.log2_block_size > 2) {
-    message_send_message(" ext2: unsupported block size\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: unsupported block size\n");
     kfree(sb);
     return false;
   }
   block_size = EXT2_MIN_BLOCK_SIZE << sb->main.log2_block_size;
   if (block_size < EXT2_MIN_BLOCK_SIZE || block_size > EXT2_MAX_BLOCK_SIZE) {
-    message_send_message(" ext2: bad block size\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: bad block size\n");
     kfree(sb);
     return false;
   }
 
   if (sb->main.version_major > 1) {
-    message_send_message(" ext2: unsupported revision\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: unsupported revision\n");
     kfree(sb);
     return false;
   }
@@ -149,14 +149,14 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
   // its metadata may depend on a journal we cannot replay, so refuse it.
   if (sb->main.version_major >= 1) {
     if (sb->extend.optional_features & EXT2_FEATURE_COMPAT_HAS_JOURNAL) {
-      message_send_message(" ext2: journaling filesystem, not supported\n");
+      message_send_message(MESSAGING_L_INFO, " ext2: journaling filesystem, not supported\n");
       kfree(sb);
       return false;
     }
     incompat = sb->extend.required_features &
                ~((uint32_t)EXT2_FEATURE_INCOMPAT_FILETYPE);
     if (incompat != 0) {
-      message_send_message(" ext2: unsupported incompatible features\n");
+      message_send_message(MESSAGING_L_INFO, " ext2: unsupported incompatible features\n");
       kfree(sb);
       return false;
     }
@@ -164,7 +164,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
                ~((uint32_t)(EXT2_FEATURE_RO_COMPAT_SPARSE_SUPER |
                             EXT2_FEATURE_RO_COMPAT_LARGE_FILE));
     if (rocompat != 0) {
-      message_send_message(" ext2: unsupported read-only features\n");
+      message_send_message(MESSAGING_L_INFO, " ext2: unsupported read-only features\n");
       kfree(sb);
       return false;
     }
@@ -175,7 +175,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
 
   if (inode_size < EXT2_MIN_INODE_SIZE || inode_size > block_size ||
       !ext2_is_power_of_two(inode_size)) {
-    message_send_message(" ext2: bad inode size\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: bad inode size\n");
     kfree(sb);
     return false;
   }
@@ -187,7 +187,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
 
   if (total_blocks == 0 || blocks_per_group == 0 || inodes_per_group == 0 ||
       first_data >= total_blocks) {
-    message_send_message(" ext2: invalid superblock geometry\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: invalid superblock geometry\n");
     kfree(sb);
     return false;
   }
@@ -195,7 +195,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
   group_count =
       (total_blocks - first_data + blocks_per_group - 1) / blocks_per_group;
   if (group_count == 0) {
-    message_send_message(" ext2: no block groups\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: no block groups\n");
     kfree(sb);
     return false;
   }
@@ -210,7 +210,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
 
   ctx = (ext2_context_t *)kmalloc(sizeof(ext2_context_t));
   if (ctx == NULL) {
-    message_send_message(" ext2: context kmalloc fail!\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: context kmalloc fail!\n");
     kfree(sb);
     return false;
   }
@@ -223,7 +223,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
   ctx->aux_buf = (uint8_t *)kmalloc(block_size);
   if (ctx->block_group_desc == NULL || ctx->block_buf == NULL ||
       ctx->aux_buf == NULL) {
-    message_send_message(" ext2: buffer kmalloc fail!\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: buffer kmalloc fail!\n");
     ext2_free_context(ctx);
     return false;
   }
@@ -251,7 +251,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
 
   if (ctx->gdt_block >= total_blocks || ctx->gdt_entries_per_block == 0 ||
       ctx->inodes_per_block == 0) {
-    message_send_message(" ext2: invalid group table\n");
+    message_send_message(MESSAGING_L_INFO, " ext2: invalid group table\n");
     ext2_free_context(ctx);
     return false;
   }
@@ -281,7 +281,7 @@ int ext2_mount_part(partition_info_t *target, disk_info_t *parent,
   fs_size = (uint64_t)total_blocks * block_size;
   target->size = fs_size > 0xFFFFFFFFull ? 0xFFFFFFFFu : (uint32_t)fs_size;
 
-  message_send_message(" ext2: found!\n");
+  message_send_message(MESSAGING_L_INFO, " ext2: found!\n");
   ext2_log_uint("mount: mounted partition ", part_n);
   return true;
 }
