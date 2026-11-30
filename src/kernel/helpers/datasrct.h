@@ -161,4 +161,10 @@ void datasrct_kvector_remove(kvector_t *to, size_t index, int *res);
  */
 void datasrct_kvector_remove_ordered(kvector_t *to, size_t index, int *res);
 
+typedef struct _kqueue_node {
+  struct _kqueue_node *next;
+  struct _kqueue_node *prev;
+} kqueue_node;
+#define KQ_CONTAINER_OF(ptr, type, member)                                     \
+  ((type *)((char *)(ptr) - offsetof(type, member)))
 #endif

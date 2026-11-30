@@ -4,9 +4,10 @@ CC       = i686-elf-gcc
 LD       = i686-elf-ld
 OBJCOPY  = i686-elf-objcopy
 ASM      = nasm
+STRIP    = i686-elf-strip
 
 # Flags
-CFLAGS   = -ffreestanding -nostdlib -O2 -Wall -Wextra -march=pentium -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-ident -fshort-enums -fno-pie -fno-pic -std=c99 -pedantic
+CFLAGS   = -ffreestanding -nostdlib -O2 -Wall -Wextra -march=pentium -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-ident -fshort-enums -fno-pie -fno-pic -std=c99 -pedantic -fno-ident -fomit-frame-pointer -mno-mmx -mno-sse -mno-sse2
 ASMFLAGS = -f elf32
 CFLAGS_BOOT = -Isrc/boot
 CFLAGS_KERNEL = -Isrc/kernel
@@ -123,6 +124,8 @@ $(OBJDIRKERN)/gdt.o: src/kernel/gdt.asm
 $(ELF_OUTPUTKERN): $(ASM_OBJKERN) $(C_OBJSKERN) $(LDSCRIPTKERN)
 	@echo "CC L $@"
 	@$(CC) -T $(LDSCRIPTKERN) -ffreestanding -nostartfiles -nodefaultlibs -o $@ $(ASM_OBJKERN) $(C_OBJSKERN) -lgcc --entry=_start
+	@echo "STRIP $@"
+	@$(STRIP) $@
 
 $(OUTPUTKERN): $(ELF_OUTPUTKERN)
 	@echo "OBJCOPY $@"

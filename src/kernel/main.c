@@ -1,6 +1,6 @@
 // kernel main.c
 // --------------------------
-#include "../boot/handoff_struct.h"
+#include "handoff_struct.h"
 #include "clock/rng.h"
 #include "cmdline.h"
 #include "disk/disk.h"
@@ -24,9 +24,12 @@
 #include "input/keymaps/keymap.h"
 #include "tty/vt100.h"
 #include "user/sched.h"
+#include "defines.h"
 
 extern fb_surface_t fb0;
+#ifndef ALMOND_NO_SPLASH
 extern const uint32_t bootsplash_img[];
+#endif
 int64_t boottime;
 extern uint16_t checkmask;
 extern almond_ktime_t ctime;
@@ -92,12 +95,14 @@ void kmain(almond_handoff_t *f) {
       fb0.write_pixel(x, y, 0x4a4a9900, &fb0);
     }
   }
+#ifndef ALMOND_NO_SPLASH
   for (int y = 0; y < 480; ++y) {
     for (int x = 0; x < 640; ++x) {
       fb0.write_pixel((fb0.width / 2 - 320) + x, (fb0.height / 2 - 240) + y,
                       bootsplash_img[y * 640 + x], &fb0);
     }
   }
+#endif
   for (uint32_t y = fb0.height - 16; y < fb0.height; ++y) {
     for (uint32_t x = 0; x < fb0.width; ++x) {
       fb0.write_pixel(x, y, 0xffffffff, &fb0);
@@ -156,7 +161,7 @@ dontdrawgboot:
   gvt_disable();
   bsman_exit();
   vt100_init();
-  vt100_write_stream("\x1b[34;43mHello\x1b[0m \x1b[48;5;57mmorning blue\x1b[0m\n");
+  vt100_write_stream("Almond VT100-compatible driver\n");
   sched_init();
   for (;;)
     ;

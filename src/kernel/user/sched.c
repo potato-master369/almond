@@ -4,6 +4,7 @@
 //
 // Stolen from: https://wiki.osdev.org/Brendan%27s_Multi-tasking_Tutorial
 #include "sched.h"
+#include "clock/clock.h"
 #include "helpers/string.h"
 #include "kernel_types.h"
 #include "messaging/messaging.h"
@@ -62,7 +63,6 @@ void dummy_task(void) {
     append_uint(msgbuf, n, sizeof(msgbuf));
     append_string(msgbuf, "\n", sizeof(msgbuf));
     message_send_message(msgbuf);
-    switch_to_task(current_task_TCB->next);
   }
 }
 void dummy_task2(void) {
@@ -75,7 +75,6 @@ void dummy_task2(void) {
     append_uint(msgbuf, n, sizeof(msgbuf));
     append_string(msgbuf, "\n", sizeof(msgbuf));
     message_send_message(msgbuf);
-    switch_to_task(current_task_TCB->next);
   }
 }
 
@@ -83,7 +82,7 @@ void dummy_task2(void) {
 void tss_init(void) {
   memset(&kernel_tss, 0, sizeof(kernel_tss));
 
-  kernel_tss.ss0 = 0x10; // Your kernel data selector
+  kernel_tss.ss0 = 0x10; // kernel data selector
   kernel_tss.esp0 = (uint32_t)0xC9F00000;
 
   kernel_tss.iomap_base = sizeof(struct tss_entry);
@@ -93,12 +92,18 @@ void tss_init(void) {
   tss_load(0x18);
 }
 
+bool_t sched_schedule(void) {
+  current_task_TCB = current_task_TCB->next;
+  switch_to_task(current_task_TCB);
+  return true; // we want to keep going
+}
 
 void sched_init(void) {
   current_task_TCB = create_new_task(0, dummy_task);
   current_task_TCB->next = create_new_task(1, dummy_task2);
   current_task_TCB->next->next = current_task_TCB;
-  start_first_task(current_task_TCB); // cooperative
+  clock_append_callback(64, sched_schedule); 
+  start_first_task(current_task_TCB); // cooperative NOT
   message_send_message(" sched: init\n");
 }
 
