@@ -14,6 +14,7 @@ extern disk_featuremask_t disk_drivermasks;
 extern ide_featuremask_t ide_featuremask;
 extern core_featuremask_t core_featuremask;
 extern com_featureset_t com_featureset;
+extern monika_features_t monika_features;
 extern char rootdisk[64];
 extern char rootfstype[64];
 uint16_t checkmask;
@@ -59,7 +60,8 @@ void cmdline_parse_cmdline(const char *cmdline) {
         com_featureset.com2 = true;
         break;
       default:
-        message_send_message(MESSAGING_L_WARN, "WARN:cmdline: unknown com.com* setting\n");
+        message_send_message(MESSAGING_L_WARN,
+                             "WARN:cmdline: unknown com.com* setting\n");
         break;
       }
     } else if (strncmp(wordbuf, "-com.com", 8) == 0 && wordbuf[8] != '\0') {
@@ -71,9 +73,16 @@ void cmdline_parse_cmdline(const char *cmdline) {
         com_featureset.com2 = false;
         break;
       default:
-        message_send_message(MESSAGING_L_WARN, "WARN:cmdline: unknown com.com* setting\n");
+        message_send_message(MESSAGING_L_WARN,
+                             "WARN:cmdline: unknown com.com* setting\n");
         break;
       }
+    } else if (strncmp(wordbuf, "v=", 2) == 0 & wordbuf[2] != '\0') {
+      if (wordbuf[2] >= '0' && wordbuf[2] <= '9')
+        monika_features.defll = wordbuf[2] - '0';
+      else
+        message_send_message(MESSAGING_L_WARN,
+                             "WARN:cmdline: unknown v setting\n");
     } else {
       char msgbuf[256] = "WARN:cmdline: unrecognised option: ";
       append_string(msgbuf, wordbuf, sizeof(msgbuf));

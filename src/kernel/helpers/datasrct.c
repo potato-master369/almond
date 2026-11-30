@@ -202,9 +202,55 @@ void datasrct_kvector_remove_ordered(kvector_t *to, size_t index, int *res) {
     return;
   }
   for (size_t i = index; i < to->size; ++i) {
-    to->data[i] = to->data[i+1];
+    to->data[i] = to->data[i + 1];
   }
   --to->size;
+  DSET_RES(D_RSUCCESS);
+}
+
+kqlist_t *datasrct_kqlist_init(size_t size, void ( *free_callback)(void *), int *res) {
+  kqlist_t *ret;
+  DCHECK_ALLOCSIZE(size, NULL);
+  ret = kmalloc(sizeof(kqlist_t));
+  if (!ret)
+    goto kqlist_init_kmalloc_fail;
+  ret->data = kmalloc(sizeof(void *) * size);
+  if (!ret->data)
+    goto kqlist_init_kmalloc_fail;
+  ret->size = size;
+  ret->head_i = 0;
+  ret->free_callback = free_callback; // would typically just be kfree
+  ret->count = 0;
+  DSET_RES(D_RSUCCESS);
+  return ret;
+kqlist_init_kmalloc_fail:
+  DSET_RES(D_EKMALLOC_FAIL);
+  return NULL;
+}
+
+void *datasrct_kqlist_get(kqlist_t *to, size_t index, int *res) {
+  if (index >= to->size) {
+    DSET_RES(D_EOPERATION);
+    return NULL;
+  }
+  DSET_RES(D_RSUCCESS);
+  return to->data[(index + to->head_i) % to->size];
+}
+
+void datasrct_kqlist_push(kqlist_t *to, void *item, int *res) {
+  size_t index;
+
+  if (to->count < to->size) {
+    index = (to->head_i + to->count) % to->size;
+    to->count++;
+  } else {
+    index = to->head_i;
+
+    to->free_callback(to->data[index]);
+    to->head_i = (to->head_i + 1) % to->size;
+  }
+
+  to->data[index] = item;
   DSET_RES(D_RSUCCESS);
 }
 

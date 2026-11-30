@@ -161,10 +161,51 @@ void datasrct_kvector_remove(kvector_t *to, size_t index, int *res);
  */
 void datasrct_kvector_remove_ordered(kvector_t *to, size_t index, int *res);
 
-typedef struct _kqueue_node {
-  struct _kqueue_node *next;
-  struct _kqueue_node *prev;
-} kqueue_node;
-#define KQ_CONTAINER_OF(ptr, type, member)                                     \
-  ((type *)((char *)(ptr) - offsetof(type, member)))
+typedef struct {
+  void **data;
+  size_t size;
+  size_t count;
+  void (*free_callback)(void *);
+  size_t head_i;
+} kqlist_t;
+
+/**
+ * @brief Initialises a fix-sized kqlist.
+ *
+ * Creates a kqlist, a structure for storing a ring list. Items will be
+ * overwritten when the amount of items exceeds the kqlist's capacity. As such,
+ * a function to free the data must be provided.
+ *
+ * @param size Size of the vector.
+ * @param free_callback Callback to use to free overwritten items.
+ * @param res Optional pointer to recieve the operation result.
+ *            May be NULL.
+ */
+kqlist_t *datasrct_kqlist_init(size_t size, void (*free_callback)(void *),
+                               int *res);
+/**
+ * @brief Gets an item from a kqlist.
+ *
+ * Reads element index of a kqlist. Saving order not guaranteed.
+ *
+ * @param to Pointer to target kqlist.
+ * @param index Zero-based qlist index.
+ * @param res Optional pointer to recieve the operation result.
+ *            May be NULL.
+ */
+void *datasrct_kqlist_get(kqlist_t *to, size_t index, int *res);
+
+/**
+ * @brief Pushes an item onto q kqlist.
+ *
+ * When an item is pushed onto a kqlist, it will be appended at the back if
+ * there is capacity, else overwriting whatever is currently at the head and
+ * advancing it.
+ *
+ * @param to Pointer to target kqlist.
+ * @param item Item to push onto kqlist.
+ * @param res Optional pointer to recieve the operation result.
+ *            May be NULL.
+ */
+void datasrct_kqlist_push(kqlist_t *to, void *item, int *res);
 #endif

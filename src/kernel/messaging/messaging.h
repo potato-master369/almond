@@ -18,4 +18,7 @@ typedef struct {
   almond_ktime_t timestamp;
   char message[128];
 } monika_entry_t;
+typedef struct {
+  uint8_t defll;
+} monika_features_t;
 #endif
