@@ -1,7 +1,15 @@
 #ifndef USER_SCHED_H
 #define USER_SCHED_H
 #include "kernel_types.h"
-struct __attribute__((packed)) thread_control_block {
+
+enum {
+  A_SCHED_STATE_RUNNING = 0,
+  A_SCHED_STATE_BLOCKED,
+  A_SCHED_STATE_STOPED,
+  A_SCHED_STATE_IO_BLOCK
+};
+
+struct __attribute__((packed, aligned(16))) thread_control_block {
   uint32_t pid;
   void *esp;
   void *stack_base;
@@ -10,6 +18,9 @@ struct __attribute__((packed)) thread_control_block {
   struct thread_control_block *next;
   uint32_t time_used;
   uint8_t state;
+  // Extended FPU fields
+  bool_t has_used_fpu;
+  uint8_t fpu_state[512] __attribute__((aligned(16)));
 };
 
 struct tss_entry {
@@ -50,4 +61,5 @@ struct tss_entry {
   uint16_t iomap_base;
 } __attribute__((packed));
 void sched_init(void);
+void sched_handle_nm(void);
 #endif

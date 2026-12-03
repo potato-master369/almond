@@ -9,11 +9,34 @@ _start:
     mov esi, [esp + 4]
     mov esp, KERNEL_STACK_TOP
    
-    ; reset stupid paging CR4.PAE
+    ; Disable PAE while using the legacy 32-bit page tables. Preserve other
+    ; CR4 settings, then enable FXSAVE/FXRSTOR support when the CPU has FXSR.
     mov eax, cr4
-    and eax, ~(1 << 5)    ; Clear bit 5
+    and eax, ~(1 << 5)    ; Clear CR4.PAE
     mov cr4, eax
 
+    ; Set the CR0 state required for x87 and FXSAVE/FXRSTOR instructions.
+    mov eax, cr0
+    or eax, 1 << 1        ; CR0.MP
+    and eax, ~(1 << 2)    ; Clear CR0.EM
+    and eax, ~(1 << 3)    ; Clear CR0.TS
+    mov cr0, eax
+
+    ; CPUID leaf 1: EDX.FXSR (bit 24) and EDX.SSE (bit 25).
+    mov eax, 1
+    xor ecx, ecx
+    cpuid
+    test edx, 1 << 24
+    jz .no_fxsr
+
+    mov eax, cr4
+    or eax, 1 << 9        ; CR4.OSFXSR
+    test edx, 1 << 25
+    jz .write_cr4
+    or eax, 1 << 10       ; CR4.OSXMMEXCPT
+.write_cr4:
+    mov cr4, eax
+.no_fxsr:
     mov eax, page_directory
     sub eax, 0xc7F00000
     mov cr3, eax

@@ -141,4 +141,5 @@ static inline void utoa64(uint64_t value, char *str) {
 
 size_t strcspn(const char *s1, const char *s2);
 char *strchr(const char *s, int c);
+char *strncpy(char *dest, const char *src, size_t n);
 #endif

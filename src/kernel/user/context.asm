@@ -8,18 +8,22 @@
 
 extern current_task_TCB
 extern kernel_tss
-%define TCB.PID        0
-%define TCB.ESP        4
-%define TCB.STACK_BASE 8
-%define TCB.ESP0       12
-%define TSS.ESP0       4
-%define TCB.CR3        16
-%define TCB.NEXT       20
-%define TCB.TIME_USED  24
-%define TCB.STATE      28
+%define TCB.PID          0
+%define TCB.ESP          4
+%define TCB.STACK_BASE   8
+%define TCB.ESP0         12
+%define TSS.ESP0         4
+%define TCB.CR3          16
+%define TCB.NEXT         20
+%define TCB.TIME_USED    24
+%define TCB.STATE        28
+%define TCB.HAS_USED_FPU 29
+%define TCB.FPU_STATE    32
 
 global switch_to_task
 global start_first_task
+
+
 switch_to_task:
 
     ;Save previous task's state
@@ -42,6 +46,10 @@ switch_to_task:
 
     mov esi,[esp+(4+1)*4]         ;esi = address of the next task's "thread control block" (parameter passed on stack)
     mov [current_task_TCB],esi    ;Current task's TCB is the next task TCB
+
+    mov eax, cr0
+    or eax, 0x08                  ; Set CR0.TS
+    mov cr0, eax
 
     mov esp,[esi+TCB.ESP]         ;Load ESP for next task's kernel stack from the thread's TCB
     mov eax,[esi+TCB.CR3]         ;eax = address of page directory for next task

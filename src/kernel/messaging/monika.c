@@ -41,20 +41,50 @@
 //   2. potato-master369 (Pseudonym) - Almond
 //   (github.com/potato-master369/almond); Accessed 30/11/2026
 
-#include "messaging.h"
-#include "kernel_types.h"
 #include "helpers/datasrct.h"
+#include "kernel_types.h"
+#include "messaging.h"
 #include "mmu/kmalloc.h"
+#include "helpers/string.h"
+#include "clock/clock.h"
 #include "panic.h"
 
 monika_features_t monika_features;
-kqlist_t *monika_message_q;
+static monika_entry_t *monika_entries;
+static size_t monika_count;
+static size_t monika_size = 1024;
+static size_t monika_head;
 
 void monika_init(void) {
-  int res;
-  monika_message_q = datasrct_kqlist_init(monika_features.defll, kfree, &res);
-  if (res != D_RSUCCESS) {
-    panic_printa(0xd0cb, "MONIKA_KQLIST_FAIL");
-    // NOTREACHED
+  monika_count = 0;
+  monika_head = 0;
+  monika_entries = kmalloc(sizeof(monika_entry_t) * monika_size);
+  if (!monika_entries)
+    panic_printa(0xd0cb, "MONIKA_KMALLOC_FAIL");
+}
+
+void monika_append_message(uint8_t loglevel, char *message) {
+  size_t index;
+  if (monika_count < monika_size) {
+    index = (monika_head + monika_count) % monika_size;
+    monika_count++;
+  } else {
+    index = monika_head;
+    monika_head = (monika_head + 1) % monika_size;
   }
+
+  monika_entries[index].timestamp = clock_get_ms_since_boot();
+  monika_entries[index].loglevel = loglevel;
+  strncpy(monika_entries[index].message, message, sizeof(monika_entries[index].message));
+  monika_entries[index].message[sizeof(monika_entries[index].message) - 1] = '\0';
+}
+
+monika_entry_t *monika_get_message(size_t index) {
+  if (index >= monika_size)
+	  return NULL;
+  return &monika_entries[(index + monika_head) % monika_size];
+}
+
+size_t monika_get_size(void) {
+  return monika_size;
 }
