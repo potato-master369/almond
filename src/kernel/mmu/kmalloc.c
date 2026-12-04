@@ -32,6 +32,18 @@ static const uint16_t kmalloc_sizes[KMALLOC_CLASS_COUNT] = {
 static kmalloc_slab_t *kmalloc_slabs[KMALLOC_CLASS_COUNT];
 static uint8_t kmalloc_ready;
 
+/* This kernel currently runs on one CPU. Disabling interrupts around allocator
+ * metadata updates prevents PIT preemption from interleaving allocator state. */
+static inline uint32_t kmalloc_irq_save(void) {
+  uint32_t flags;
+  __asm__ volatile("pushfl; popl %0; cli" : "=r"(flags) : : "memory");
+  return flags;
+}
+
+static inline void kmalloc_irq_restore(uint32_t flags) {
+  __asm__ volatile("pushl %0; popfl" : : "rm"(flags) : "memory", "cc");
+}
+
 static uint32_t kmalloc_align(uint32_t value) {
   return (value + 7u) & ~7u;
 }
@@ -149,7 +161,7 @@ void kmalloc_init(void) {
   kmalloc_ready = 1;
 }
 
-void *kmalloc(uint32_t size) {
+static void *kmalloc_impl(uint32_t size) {
   uint16_t class_index;
   kmalloc_slab_t *slab;
   kmalloc_header_t *header;
@@ -199,6 +211,13 @@ void *kmalloc(uint32_t size) {
   return header + 1;
 }
 
+void *kmalloc(uint32_t size) {
+  uint32_t flags = kmalloc_irq_save();
+  void *pointer = kmalloc_impl(size);
+  kmalloc_irq_restore(flags);
+  return pointer;
+}
+
 void *kmalloc_aligned(uint32_t size, uint32_t align) {
   // If alignment is 0 or 1, standard kmalloc is sufficient
   if (align <= 1) {
@@ -225,7 +244,7 @@ void *kmalloc_aligned(uint32_t size, uint32_t align) {
   return (void *)aligned_addr;
 }
 
-void kfree(void *ptr) {
+static void kfree_impl(void *ptr) {
   kmalloc_header_t *header;
 
   if (ptr == 0 || kmalloc_ready == 0) {
@@ -260,6 +279,12 @@ void kfree(void *ptr) {
       kmalloc_unmap_pages(slab, 1);
     }
   }
+}
+
+void kfree(void *ptr) {
+  uint32_t flags = kmalloc_irq_save();
+  kfree_impl(ptr);
+  kmalloc_irq_restore(flags);
 }
 
 void *krealloc(void *ptr, uint32_t new_size) {

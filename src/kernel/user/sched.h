@@ -62,4 +62,18 @@ struct tss_entry {
 } __attribute__((packed));
 void sched_init(void);
 void sched_handle_nm(void);
+
+/* Scheduler-aware allocations are owned by the calling thread and are freed
+ * automatically when its process exits. */
+void *sched_kmalloc(uint32_t size);
+void *sched_kmalloc_aligned(uint32_t size, uint32_t align);
+void sched_kfree(void *ptr);
+
+/* Cooperative scheduling and process lifecycle helpers. */
+void sched_yield(void);
+void sched_process_exit(uint32_t pid);
+
+/* Global cooperative lock for serializing thread-context I/O operations. */
+void sched_io_lock(void);
+void sched_io_unlock(void);
 #endif
