@@ -162,6 +162,7 @@ dontdrawgboot:
   bsman_exit();
   vt100_init();
   vt100_write_stream("Almond VT100-compatible driver\n");
+  monika_init();
   sched_init();
   for (;;)
     ;

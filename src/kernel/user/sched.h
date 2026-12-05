@@ -73,7 +73,7 @@ void sched_kfree(void *ptr);
 void sched_yield(void);
 void sched_process_exit(uint32_t pid);
 
-/* Global cooperative lock for serializing thread-context I/O operations. */
+/* Uniprocessor lock for serializing I/O and preventing task/IRQ re-entry. */
 void sched_io_lock(void);
 void sched_io_unlock(void);
 #endif

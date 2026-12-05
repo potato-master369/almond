@@ -1,0 +1,72 @@
+Scheduling functions
+-------------------------------------
+
+A guide to making kernel-level safe scheduling stuff :)
+
+Firstly, understand that the default messaging primitives do
+NOT come with synchronisation and crap. An API is provided
+to handle that, as well as for process-owned allocations that
+are reaped by the scheduler.
+
+The only time you should use the non sched-k* functions for
+memory allocation are when the allocation should be owned by
+wherever it is used later on.
+
+The following contains a description of the API (more details
+may be found in source).
+
+日本語版
+
+これは、カーネル内で安全に並行処理を行うコードを書くためのガ
+イドです。
+
+まず、次の点に注意してください。一般的なメッセージプリミティ
+ブは、並行処理に対して安全ではありません。一般的なメッセージ
+プリミティブは並行処理でも使用できますが、同時アクセスによっ
+て読み取りと書き込みが競合し、データの不整合が発生する可能性
+があります。そのため、専用のAPIを用意しています。
+
+sched-k*以外の関数を使用してメモリを割り当てるべきなのは、割
+り当てたメモリを、そのメモリを後で使用する側に所有させる必要
+がある場合に限られます。
+
+以下では、各APIの詳細を説明します。
+
+---
+
+void *sched_kmalloc(uint32_t size);
+
+SYNOPSIS:
+
+This function provides a pointer to an allocation, similarly to
+kmalloc, with the general difference being that it is owned by
+the process and will be reaped by the scheduler.
+
+概要：
+
+この関数は、kmallocと同様にメモリ領域へのポインターを返します。
+
+主な違いは、割り当てられたメモリ領域がプロセスによって所有され、
+プロセスの終了時にスケジューラによって解放されることです。
+
+ARGUMENTS:
+
+ - size (uint32_t): 
+     (4 bytes wide) size of allocation, in bytes.
+
+引数：
+
+＊size (uin32_t)
+    4バイト幅の整数型。割り当てるメモリのサイズをバイト単位で
+    指定します。
+
+RETURN VALUE:
+
+pointer to the allocated buffer on success else NULL.
+
+戻り値：
+
+成功した場合は、割り当てられたメモリ領域へのポインターを返し
+ます。失敗した場合は NULL を返します。
+
+No more notes for you figure it out yourself its simple enough

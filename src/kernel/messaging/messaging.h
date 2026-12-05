@@ -21,4 +21,6 @@ typedef struct {
 typedef struct {
   uint8_t defll;
 } monika_features_t;
+void ts_monika_send_message(uint8_t loglevel, char *message);
+void monika_init(void);
 #endif

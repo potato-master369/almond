@@ -46,10 +46,13 @@
 #include "messaging.h"
 #include "mmu/kmalloc.h"
 #include "helpers/string.h"
+#include "tty/vt100.h"
+#include "drv/com.h"
+#include "user/sched.h"
 #include "clock/clock.h"
 #include "panic.h"
 
-monika_features_t monika_features;
+monika_features_t monika_features = {MESSAGING_L_DEBUG};
 static monika_entry_t *monika_entries;
 static size_t monika_count;
 static size_t monika_size = 1024;
@@ -87,4 +90,31 @@ monika_entry_t *monika_get_message(size_t index) {
 
 size_t monika_get_size(void) {
   return monika_size;
+}
+
+// Serialize the message ring and terminal output across scheduler tasks.
+void ts_monika_send_message(uint8_t loglevel, char *message) {
+  sched_io_lock();
+  if (loglevel >= monika_features.defll) {
+    sched_io_unlock();
+    return;
+  }
+  monika_append_message(loglevel, message);
+  if (loglevel == MESSAGING_L_WARN)
+	  vt100_write_stream("\033[93m");
+  if (loglevel == MESSAGING_L_ERROR)
+	  vt100_write_stream("\033[91m");
+  if (loglevel == MESSAGING_L_CRIT)
+	  vt100_write_stream("\033]93m");
+  if (loglevel == MESSAGING_L_ALERT)
+	  vt100_write_stream("\033[93m");
+  if (loglevel == MESSAGING_L_EMERGENCY)
+	  vt100_write_stream("\033[97;101m");
+  vt100_write_stream(message);
+  for (int i = 0; message[i] != '\0'; ++i) {
+    com_send_char(message[i]);
+  }
+  if (loglevel <= MESSAGING_L_WARN)
+	  vt100_write_stream("\033[0m");
+  sched_io_unlock();
 }

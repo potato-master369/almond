@@ -30,6 +30,7 @@ typedef struct sched_allocation {
 
 static sched_allocation_t *sched_allocations;
 static volatile uint32_t sched_io_lock_word;
+static uint32_t sched_io_lock_flags;
 
 extern void switch_to_task(struct thread_control_block *next_thread);
 extern void start_first_task(struct thread_control_block *c);
@@ -279,12 +280,12 @@ __attribute__((noreturn)) void task_exit_halt(void) {
 // Dummy tasks used for testing
 void dummy_task(void) {
   for (;;) {
-    message_send_message(MESSAGING_L_INFO, " dummy task 1\n");
+    ts_monika_send_message(MESSAGING_L_INFO, " dummy task 1\n");
   }
 }
 void dummy_task2(void) {
   for (;;) {
-    message_send_message(MESSAGING_L_INFO, " dummy task 2\n");
+    ts_monika_send_message(MESSAGING_L_INFO, " dummy task 2\n");
   }
 }
 
@@ -342,20 +343,30 @@ void sched_yield(void) {
 
 void sched_io_lock(void) {
   for (;;) {
+    uint32_t flags = sched_irq_save();
     uint32_t value = 1;
+
     __asm__ volatile("xchgl %0, %1"
                      : "+r"(value), "+m"(sched_io_lock_word)
                      :
                      : "memory");
-    if (value == 0)
+    if (value == 0) {
+      /* On this uniprocessor, keep interrupts masked for the whole critical
+       * section so neither a task switch nor an interrupt can re-enter I/O. */
+      sched_io_lock_flags = flags;
       return;
+    }
+
+    sched_irq_restore(flags);
     sched_yield();
   }
 }
 
 void sched_io_unlock(void) {
+  uint32_t flags = sched_io_lock_flags;
   __asm__ volatile("" : : : "memory");
   sched_io_lock_word = 0;
+  sched_irq_restore(flags);
 }
 
 void sched_handle_nm(void) {
